@@ -1,0 +1,67 @@
+# review-rails' own standards.yml — the action dogfoods itself on every PR
+# to this repo (PDF section 3, CI/CD: "the Action tests itself on its own
+# PRs, the ultimate dogfood, and the demo"). See
+# .github/workflows/self-review.yml.
+
+version: 1
+
+llmReview:
+  scopes:
+    - "src/**/*.ts"
+  tokenBudget: 20000
+
+rules:
+  - id: RR-forbid-console-log
+    type: forbidden-pattern
+    severity: warn
+    pattern: "console\\.log\\("
+    paths:
+      - "src/**"
+    message: >-
+      console.log left in src/. Use @actions/core's info/warning/error
+      logging instead so output shows up correctly in the Actions log.
+
+  - id: RR-pair-src-test
+    type: required-pairing
+    severity: warn
+    changed:
+      - "src/**/*.ts"
+    requires:
+      - "test/**/*.test.ts"
+    message: "Source files changed without a matching test change."
+
+  - id: RR-size-01
+    type: size-budget
+    severity: warn
+    maxLines: 400
+    skipLabels:
+      - "size-exempt"
+    message: "This file changed more than 400 lines in one PR — consider splitting it up."
+
+  - id: RR-path-workflows
+    type: path-policy
+    severity: block
+    paths:
+      - ".github/workflows/**"
+    allowedAuthors:
+      - "itsmuskanagarwal"
+    message: >-
+      Workflow files grant CI-level permissions; only the repo owner may
+      change them directly (everyone else: open a PR and ask for review).
+
+  - id: RR-commit-format
+    type: commit-format
+    severity: note
+    pattern: "^(feat|fix|chore|docs|refactor|test|perf|build|ci)(\\([a-z0-9_-]+\\))?: .+"
+    message: "Commit message doesn't follow Conventional Commits."
+
+  - id: RR-judgment-error-handling
+    type: judgment
+    judgment: true
+    severity: note
+    scopes:
+      - "src/**/*.ts"
+    rubric: >-
+      Flag any added code path that can throw or reject without being
+      caught, logged, or explicitly propagated on purpose.
+    message: "Possible unhandled error path — LLM judgment call, verify manually."

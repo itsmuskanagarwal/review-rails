@@ -1,0 +1,138 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/itsmuskanagarwal/review-rails/main/schemas/standards.schema.json",
+  "title": "review-rails standards.yml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "rules"],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Schema version. Currently only 1 is supported."
+    },
+    "llmReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scopes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Glob(s) of files whose hunks are eligible for LLM escalation."
+        },
+        "tokenBudget": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Hard per-PR token budget for the LLM escalation pass."
+        }
+      }
+    },
+    "commentTemplate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intro": { "type": "string" },
+        "blockersHeading": { "type": "string" },
+        "warningsHeading": { "type": "string" },
+        "judgmentHeading": { "type": "string" },
+        "passedHeading": { "type": "string" }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/rule" }
+    }
+  },
+  "definitions": {
+    "severity": { "type": "string", "enum": ["block", "warn", "note"] },
+    "baseRuleProps": {
+      "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+      "severity": { "$ref": "#/definitions/severity" },
+      "message": { "type": "string", "minLength": 1 },
+      "skipLabels": { "type": "array", "items": { "type": "string" } },
+      "judgment": { "type": "boolean" },
+      "rubric": { "type": "string" }
+    },
+    "rule": {
+      "type": "object",
+      "oneOf": [
+        { "$ref": "#/definitions/forbiddenPatternRule" },
+        { "$ref": "#/definitions/requiredPairingRule" },
+        { "$ref": "#/definitions/sizeBudgetRule" },
+        { "$ref": "#/definitions/pathPolicyRule" },
+        { "$ref": "#/definitions/commitFormatRule" },
+        { "$ref": "#/definitions/judgmentRule" }
+      ]
+    },
+    "forbiddenPatternRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "severity", "message", "pattern"],
+      "properties": {
+        "type": { "const": "forbidden-pattern" },
+        "pattern": { "type": "string" },
+        "flags": { "type": "string" },
+        "paths": { "type": "array", "items": { "type": "string" } },
+        "id": true, "severity": true, "message": true, "skipLabels": true, "judgment": true, "rubric": true
+      }
+    },
+    "requiredPairingRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "severity", "message", "changed", "requires"],
+      "properties": {
+        "type": { "const": "required-pairing" },
+        "changed": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "requires": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "id": true, "severity": true, "message": true, "skipLabels": true, "judgment": true, "rubric": true
+      }
+    },
+    "sizeBudgetRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "severity", "message"],
+      "properties": {
+        "type": { "const": "size-budget" },
+        "maxLines": { "type": "integer", "minimum": 1 },
+        "maxFiles": { "type": "integer", "minimum": 1 },
+        "paths": { "type": "array", "items": { "type": "string" } },
+        "id": true, "severity": true, "message": true, "skipLabels": true, "judgment": true, "rubric": true
+      }
+    },
+    "pathPolicyRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "severity", "message", "paths"],
+      "properties": {
+        "type": { "const": "path-policy" },
+        "paths": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "allowedAuthors": { "type": "array", "items": { "type": "string" } },
+        "allowedTeams": { "type": "array", "items": { "type": "string" } },
+        "denySymlinks": { "type": "boolean" },
+        "id": true, "severity": true, "message": true, "skipLabels": true, "judgment": true, "rubric": true
+      }
+    },
+    "commitFormatRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "severity", "message", "pattern"],
+      "properties": {
+        "type": { "const": "commit-format" },
+        "pattern": { "type": "string" },
+        "flags": { "type": "string" },
+        "id": true, "severity": true, "message": true, "skipLabels": true, "judgment": true, "rubric": true
+      }
+    },
+    "judgmentRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "severity", "message", "judgment", "scopes"],
+      "properties": {
+        "type": { "const": "judgment" },
+        "judgment": { "const": true },
+        "scopes": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "id": true, "severity": true, "message": true, "skipLabels": true, "rubric": true
+      }
+    }
+  }
+}

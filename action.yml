@@ -1,0 +1,81 @@
+name: 'review-rails'
+description: >
+  PR review automation that enforces your team's standards: deterministic
+  checks first, LLM judgment only where rules cannot reach, inside your own
+  CI with your own key.
+author: 'Muskan Agarwal'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  standards-path:
+    description: 'Path to the standards.yml config file.'
+    required: false
+    default: 'standards.yml'
+  github-token:
+    description: 'Token used to read the PR diff and post the consolidated review comment.'
+    required: false
+    default: '${{ github.token }}'
+  llm-provider:
+    description: >
+      LLM provider to use for judgment-tier findings: "claude", "openai", or
+      "none". If omitted or "none", the action runs in keyless
+      deterministic-only mode and degrades gracefully (never fails silently).
+    required: false
+    default: 'none'
+  llm-api-key:
+    description: 'API key for the selected LLM provider. Never logged.'
+    required: false
+    default: ''
+  token-budget:
+    description: 'Hard per-PR token budget for the LLM escalation pass.'
+    required: false
+    default: '20000'
+  fail-on-block:
+    description: 'Whether a "block" severity finding should fail the check run.'
+    required: false
+    default: 'true'
+
+outputs:
+  blockers:
+    description: 'Number of block-severity findings.'
+  warnings:
+    description: 'Number of warn-severity findings.'
+  notes:
+    description: 'Number of note-severity (judgment) findings.'
+  comment-url:
+    description: 'URL of the consolidated review comment.'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    # Builds from source on every run rather than shipping a committed
+    # dist/ bundle. Slightly slower per-PR (a few seconds of tsc + esbuild)
+    # but means there is no opaque compiled JS in this repo for a consumer
+    # (or a security reviewer) to have to trust separately from the
+    # readable source — see ASSUMPTIONS.md and docs/injection-threat-model.md
+    # for why marketplace trust matters for an Action that runs with repo
+    # permissions and a PR-controlled diff as input.
+    - name: Install & build review-rails
+      shell: bash
+      run: |
+        cd "${{ github.action_path }}"
+        npm ci
+        npm run build
+
+    - name: Run review-rails
+      shell: bash
+      run: node "${{ github.action_path }}/dist/index.js"
+      env:
+        RR_STANDARDS_PATH: ${{ inputs.standards-path }}
+        RR_GITHUB_TOKEN: ${{ inputs.github-token }}
+        RR_LLM_PROVIDER: ${{ inputs.llm-provider }}
+        RR_LLM_API_KEY: ${{ inputs.llm-api-key }}
+        RR_TOKEN_BUDGET: ${{ inputs.token-budget }}
+        RR_FAIL_ON_BLOCK: ${{ inputs.fail-on-block }}

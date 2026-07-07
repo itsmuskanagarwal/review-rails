@@ -1,0 +1,87 @@
+# Starter standards.yml for review-rails.
+# Copy this to your repo root, adjust to your team's actual standards, then
+# commit it. See docs/ and README.md for the full rule-type reference.
+#
+# This file is also used verbatim as a test fixture
+# (test/fixtures/golden/starter-config) — if you edit it, run `npm test` to
+# make sure the golden-PR expectations still hold.
+
+version: 1
+
+llmReview:
+  scopes:
+    - "src/**/*.ts"
+  tokenBudget: 20000
+
+rules:
+  # forbidden-pattern: catches things a regex can reliably catch.
+  - id: RR-forbid-console-log
+    type: forbidden-pattern
+    severity: warn
+    pattern: "console\\.log\\("
+    paths:
+      - "src/**"
+    message: >-
+      console.log left in src/. This rule exists because of a class of
+      production incident where debug logging shipped to prod and leaked
+      internal data into log aggregation.
+
+  # required-pairing: source changes need a matching test change.
+  - id: RR-pair-src-test
+    type: required-pairing
+    severity: warn
+    changed:
+      - "src/**/*.ts"
+    requires:
+      - "test/**/*.test.ts"
+    message: >-
+      Source files changed without a matching test change. This rule exists
+      because untested changes are where most regressions we've traced back
+      actually came from.
+
+  # size-budget: keeps PRs reviewable. skipLabels lets a human override for
+  # legitimate large changes (generated code, big refactors).
+  - id: RR-size-01
+    type: size-budget
+    severity: warn
+    maxLines: 400
+    skipLabels:
+      - "size-exempt"
+    message: >-
+      This file changed more than 400 lines in one PR. This rule exists
+      because reviewers stop reading carefully somewhere around this size,
+      which is exactly when bugs hide.
+
+  # path-policy: protects a sensitive directory. Also defends against the
+  # symlink trick documented in docs/injection-threat-model.md.
+  - id: RR-path-infra
+    type: path-policy
+    severity: block
+    paths:
+      - "infra/**"
+    allowedTeams:
+      - "platform-team"
+    message: >-
+      Only the platform team may modify infra/. This rule exists because an
+      unreviewed infra change previously caused a production outage.
+
+  # commit-format: Conventional Commits on the first line of every commit.
+  - id: RR-commit-format
+    type: commit-format
+    severity: note
+    pattern: "^(feat|fix|chore|docs|refactor|test|perf|build|ci)(\\([a-z0-9_-]+\\))?: .+"
+    message: >-
+      Commit message doesn't follow Conventional Commits. This rule exists
+      because our changelog generation depends on this format.
+
+  # judgment: pure LLM judgment call, no deterministic check backs this one.
+  - id: RR-judgment-error-handling
+    type: judgment
+    judgment: true
+    severity: note
+    scopes:
+      - "src/**/*.ts"
+    rubric: >-
+      Flag any added code path that can throw or reject without being
+      caught, logged, or explicitly propagated on purpose.
+    message: "Possible unhandled error path — LLM judgment call, verify manually."

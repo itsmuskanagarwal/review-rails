@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "ruleId": "RR-judgment-error-handling",
+      "filename": "src/payments/charge.ts",
+      "line": 42,
+      "message": "This await isn't wrapped in try/catch and the caller doesn't check for rejection either — a failed charge here fails silently.",
+      "severity": "note"
+    }
+  ]
+}

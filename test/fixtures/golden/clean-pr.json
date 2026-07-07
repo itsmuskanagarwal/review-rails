@@ -1,0 +1,42 @@
+{
+  "description": "A well-behaved PR against the starter config: paired test, small size, protected path untouched, conventional commit, no forbidden patterns.",
+  "prContext": {
+    "owner": "itsmuskanagarwal",
+    "repo": "review-rails",
+    "number": 42,
+    "authorLogin": "ada",
+    "authorTeams": [],
+    "labels": [],
+    "commitMessages": ["feat(rules): add size-budget rule type"],
+    "files": [
+      {
+        "filename": "src/rules/sizeBudget.ts",
+        "status": "added",
+        "additions": 20,
+        "deletions": 0,
+        "changes": 20,
+        "patch": "@@ -0,0 +1,2 @@\n+export function runSizeBudget() {}\n+// small, clean, well within budget"
+      },
+      {
+        "filename": "test/unit/sizeBudget.test.ts",
+        "status": "added",
+        "additions": 10,
+        "deletions": 0,
+        "changes": 10,
+        "patch": "@@ -0,0 +1,1 @@\n+it('works', () => {});"
+      }
+    ]
+  },
+  "expected": {
+    "blockerRuleIds": [],
+    "warningRuleIds": [],
+    "noteRuleIds": [],
+    "passedRuleIds": [
+      "RR-forbid-console-log",
+      "RR-pair-src-test",
+      "RR-size-01",
+      "RR-path-infra",
+      "RR-commit-format"
+    ]
+  }
+}

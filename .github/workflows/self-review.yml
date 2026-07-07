@@ -1,0 +1,43 @@
+name: Self-review (dogfood)
+
+# The action tests itself on its own PRs — PDF section 3 (CI/CD) and section
+# 10 (Growth Strategy, "visible dogfooding"). This workflow runs review-rails
+# against its own repository using the in-progress code at the PR's head
+# commit (`uses: ./`), not a published tag, so every change to the action
+# gets reviewed by the version of itself that includes that very change.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+concurrency:
+  # Scoped per-PR: see docs/concurrency.md for why this still isn't a full
+  # substitute for the marker-based comment upsert logic (a human could
+  # still push twice fast enough to race two runs of the *same* PR's group),
+  # but it does prevent piling up redundant runs for rapid successive pushes.
+  group: self-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: review-rails reviews this PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run review-rails on itself
+        uses: ./
+        with:
+          standards-path: standards.yml
+          # Keyless by default (deterministic-only) so this workflow runs
+          # for every contributor's PR without requiring a secret. If an
+          # ANTHROPIC_API_KEY repo secret is configured, judgment-tier
+          # findings are included too — see providerFactory.ts for the
+          # explicit degrade-with-a-logged-reason behavior either way.
+          llm-provider: ${{ secrets.ANTHROPIC_API_KEY != '' && 'claude' || 'none' }}
+          llm-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          fail-on-block: 'true'

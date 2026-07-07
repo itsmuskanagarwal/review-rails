@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.local
+.DS_Store
+*.tsbuildinfo
+# Vite/Vitest writes a timestamped temp config file per run and normally
+# deletes it afterward; on filesystems that block unlinking files a process
+# just created in the same session, these pile up instead.
+vitest.config.ts.timestamp-*.mjs

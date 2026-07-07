@@ -1,0 +1,36 @@
+{
+  "description": "A PR that trips every rule in the starter config at least once: forbidden console.log, no paired test, oversized file, unauthorized infra touch, malformed commit message.",
+  "prContext": {
+    "owner": "itsmuskanagarwal",
+    "repo": "review-rails",
+    "number": 43,
+    "authorLogin": "mallory",
+    "authorTeams": [],
+    "labels": [],
+    "commitMessages": ["asdf fix stuff"],
+    "files": [
+      {
+        "filename": "src/app.ts",
+        "status": "modified",
+        "additions": 450,
+        "deletions": 0,
+        "changes": 450,
+        "patch": "@@ -1,1 +1,2 @@\n+console.log('debugging this');\n+const x = 1;"
+      },
+      {
+        "filename": "infra/main.tf",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 0,
+        "changes": 3,
+        "patch": "@@ -1,1 +1,1 @@\n+resource \"aws_instance\" \"x\" {}"
+      }
+    ]
+  },
+  "expected": {
+    "blockerRuleIds": ["RR-path-infra"],
+    "warningRuleIds": ["RR-forbid-console-log", "RR-pair-src-test", "RR-size-01"],
+    "noteRuleIds": ["RR-commit-format"],
+    "passedRuleIds": []
+  }
+}

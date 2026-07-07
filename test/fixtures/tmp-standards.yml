@@ -1,0 +1,7 @@
+version: 1
+rules:
+  - id: RR-x
+    type: commit-format
+    severity: note
+    message: "x"
+    pattern: ".*"

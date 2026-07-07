@@ -1,0 +1,37 @@
+{
+  "description": "A large PR that would trip size-budget, but carries the size-exempt label, so that rule is skipped entirely (and reported as skipped, not silently passed).",
+  "prContext": {
+    "owner": "itsmuskanagarwal",
+    "repo": "review-rails",
+    "number": 44,
+    "authorLogin": "ada",
+    "authorTeams": [],
+    "labels": ["size-exempt"],
+    "commitMessages": ["chore(vendor): update generated client"],
+    "files": [
+      {
+        "filename": "src/generated/client.ts",
+        "status": "modified",
+        "additions": 5000,
+        "deletions": 100,
+        "changes": 5100,
+        "patch": "@@ -1,1 +1,1 @@\n+// generated file, huge diff, no console.log here"
+      },
+      {
+        "filename": "test/unit/client.test.ts",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 0,
+        "changes": 5,
+        "patch": "@@ -1,1 +1,1 @@\n+it('generated client still works', () => {});"
+      }
+    ]
+  },
+  "expected": {
+    "blockerRuleIds": [],
+    "warningRuleIds": [],
+    "noteRuleIds": [],
+    "skippedRuleIds": ["RR-size-01"],
+    "passedRuleIds": ["RR-forbid-console-log", "RR-pair-src-test", "RR-path-infra", "RR-commit-format", "RR-size-01"]
+  }
+}

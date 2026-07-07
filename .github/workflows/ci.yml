@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm run test:coverage
+
+      - name: Validate bundled starter config and this repo's own standards.yml
+        run: |
+          npx tsx src/cli/lint-config.ts examples/standards.starter.yml
+          npx tsx src/cli/lint-config.ts standards.yml
+
+      - name: Build
+        run: npm run build
+
+      - name: Smoke test the built action entrypoint
+        run: |
+          node dist/cli/lint-config.js examples/standards.starter.yml
+          node dist/cli/lint-config.js standards.yml
