@@ -1,5 +1,7 @@
 # review-rails
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Rule types: 5 deterministic](https://img.shields.io/badge/rule%20types-5%20deterministic-brightgreen)](standards.yml)
+
 PR review automation that enforces **your** team's standards: deterministic
 checks run first and run free, LLM judgment only fills the gaps rules can't
 reach, inside your own CI with your own key. No code leaves your runners.
